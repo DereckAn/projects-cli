@@ -23,7 +23,8 @@
     "gray-matter": "^4.0.3"
   },
   "devDependencies": {
-    "bun-types": "latest"
+    "bun-types": "latest",
+    "@types/bun": "latest"
   },
   "keywords": [
     "portfolio",
@@ -47,5 +48,10 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "module": "index.ts",
+  "private": true,
+  "peerDependencies": {
+    "typescript": "^5"
   }
 }

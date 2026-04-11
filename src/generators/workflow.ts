@@ -55,7 +55,7 @@ jobs:
           PORTFOLIO_API_URL: \${{ secrets.PORTFOLIO_API_URL }}
           PORTFOLIO_API_KEY: \${{ secrets.PORTFOLIO_API_KEY }}
         run: |
-          curl -X POST "$PORTFOLIO_API_URL/api/update-project" \\
+          curl -X POST "$PORTFOLIO_API_URL/api/revalidate" \\
             -H "Content-Type: application/json" \\
             -H "Authorization: Bearer $PORTFOLIO_API_KEY" \\
             -d '\${{ steps.metadata.outputs.data }}'
