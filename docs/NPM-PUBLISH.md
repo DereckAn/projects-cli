@@ -9,7 +9,7 @@ El workflow de GitHub Actions (`publish-npm.yml`) se activa automáticamente cua
 - Haces push a la rama `main`
 - Se modifican archivos en `package.json`, `src/**`, o `index.ts`
 
-**Importante:** El workflow **solo publicará** si detecta que la versión en `package.json` cambió desde el último commit.
+**Importante:** El workflow **solo publicará** si la versión de `package.json` todavía no está en npm.
 
 ## 📝 Proceso de Publicación
 
@@ -64,40 +64,18 @@ El workflow automáticamente:
 
 ## 🔐 Configuración Inicial (Una Sola Vez)
 
-### Paso 1: Obtener NPM Token
+npm confía en este workflow directamente (*trusted publishing*), así que no hay ningún token que guardar ni renovar.
 
-1. Ve a [npmjs.com](https://www.npmjs.com) e inicia sesión
-2. Click en tu avatar → **Access Tokens**
-3. Click en **Generate New Token** → **Classic Token**
-4. Selecciona **Automation** (para CI/CD)
-5. Copia el token generado (empieza con `npm_...`)
+1. Abre [los ajustes de da-proj en npm](https://www.npmjs.com/package/da-proj/access) → **Trusted publishing**
+2. Elige **GitHub Actions** y rellena:
+   - Organization or user: `DereckAn`
+   - Repository: `projects-cli`
+   - Workflow filename: `publish-npm.yml`
+   - Environment name: vacío
+   - Allowed actions: marca **npm publish**
+3. Click en **Add trusted publisher**
 
-### Paso 2: Configurar GitHub Secret
-
-```bash
-# Opción 1: Usando GitHub CLI (recomendado)
-gh secret set NPM_TOKEN
-
-# Pega tu token cuando te lo pida
-
-# Opción 2: Manual
-# 1. Ve a tu repo en GitHub
-# 2. Settings → Secrets and variables → Actions
-# 3. Click "New repository secret"
-# 4. Name: NPM_TOKEN
-# 5. Value: [pega tu token]
-# 6. Click "Add secret"
-```
-
-### Verificar Configuración
-
-```bash
-# Ver si el secret está configurado
-gh secret list
-
-# Debería mostrar:
-# NPM_TOKEN  Updated YYYY-MM-DD
-```
+La configuración caduca si no hay una publicación correcta en 2 días. `repository.url` en `package.json` debe coincidir con el repo de GitHub.
 
 ## 🚦 Estrategias de Versionado
 
@@ -152,7 +130,7 @@ npm install -g da-proj@latest
 
 ### El workflow no se ejecutó
 
-**Causa:** La versión en `package.json` no cambió.
+**Causa:** La versión en `package.json` ya está en npm.
 
 **Solución:**
 
@@ -177,16 +155,14 @@ npm version patch
 git push origin main
 ```
 
-### Error: "Unable to authenticate"
+### Error: "E404" o "ENEEDAUTH" al publicar
 
-**Causa:** El `NPM_TOKEN` no está configurado o es inválido.
+**Causa:** npm no reconoce el workflow como *trusted publisher*.
 
-**Solución:**
+**Solución:** revisa la configuración inicial y vuelve a lanzar el workflow, sin cambiar la versión:
 
 ```bash
-# Regenera el token en npmjs.com
-# Actualiza el secret en GitHub
-gh secret set NPM_TOKEN
+gh workflow run publish-npm.yml
 ```
 
 ### El build falla
@@ -207,9 +183,9 @@ bun run build
 
 ```mermaid
 graph TD
-    A[Push a main] --> B{¿Cambió la versión?}
-    B -->|No| C[Skip - No publicar]
-    B -->|Sí| D[Install dependencies]
+    A[Push a main] --> B{¿La versión ya está en npm?}
+    B -->|Sí| C[Skip - No publicar]
+    B -->|No| D[Install dependencies]
     D --> E[Build package]
     E --> F[Publish to npm]
     F --> G[Create git tag]
