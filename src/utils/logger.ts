@@ -13,7 +13,8 @@ const colors = {
 export const log = {
   success: (msg: string) =>
     console.log(`${colors.green}✓${colors.reset} ${msg}`),
-  error: (msg: string) => console.log(`${colors.red}✗${colors.reset} ${msg}`),
+  error: (msg: string) =>
+    console.error(`${colors.red}✗${colors.reset} ${msg}`),
   info: (msg: string) => console.log(`${colors.blue}ℹ${colors.reset} ${msg}`),
   warn: (msg: string) => console.log(`${colors.yellow}⚠${colors.reset} ${msg}`),
   title: (msg: string) =>

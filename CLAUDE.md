@@ -17,6 +17,7 @@ bun run build
 
 # Run without installing (end users use this)
 bunx da-proj --init
+bunx da-proj --init --yes --from answers.json  # no prompts
 bunx da-proj --secrets
 bunx da-proj --push
 bunx da-proj --pull
@@ -28,14 +29,14 @@ bun run prepublishOnly  # runs build first
 npm publish
 ```
 
-There are no automated tests in this project.
+`bun test` runs the tests in `test/` (the non-interactive init).
 
 ## Architecture
 
 The entry point is `src/index.ts`, which parses CLI args via `parseArgs` and routes to command handlers. All commands are in `src/commands/`.
 
 **Commands:**
-- `init.ts` — Interactive wizard (via `@inquirer/prompts`) that collects `ProjectMetadata` and writes four files: `.project-metadata.mdx`, `.github/workflows/sync-portfolio.yml`, `.project-schema.json`, and `proj-images/README.md`
+- `init.ts` — Interactive wizard (via `@inquirer/prompts`) that collects `ProjectMetadata` and writes four files: `.project-metadata.mdx`, `.github/workflows/sync-portfolio.yml`, `.project-schema.json`, and `proj-images/README.md`. With `--yes --from <json>` it skips the prompts, never overwrites existing metadata, and exits 2 on bad answers
 - `secrets.ts` — Manages portfolio API credentials via GitHub CLI (`gh secret set`); stores profiles in `~/.da-proj-config.json`
 - `push.ts` / `pull.ts` — Upload/download `~/.da-proj-config.json` to a private GitHub repo for cross-device sync
 - `sync-status.ts` — Compares local config against the GitHub-synced version
@@ -45,6 +46,7 @@ The entry point is `src/index.ts`, which parses CLI args via `parseArgs` and rou
 **Generators** (`src/generators/`): Pure functions that return file content strings — `mdx.ts` builds the MDX frontmatter from `ProjectMetadata`, `workflow.ts` returns the GitHub Actions YAML, `schema.ts` returns JSON schema, `readme.ts` returns a README template.
 
 **Utils:**
+- `answers.ts` — Reads and validates the `--from` JSON (same fields as the frontmatter)
 - `config.ts` — Read/write `~/.da-proj-config.json` (profiles: `{ name, portfolioUrl, apiKey }[]`)
 - `github.ts` — All GitHub CLI (`gh`) interactions: secrets, repo management, file upload/download via GitHub API
 - `github-config.ts` — Read/write `~/.da-proj-github-config` (GitHub sync repo pointer)

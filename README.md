@@ -84,6 +84,32 @@ El CLI te guiará con preguntas interactivas:
 - 🔗 URLs de demo y repositorio
 - 🖼️ Rutas de imágenes
 
+##### Sin preguntas (para scripts y otras herramientas)
+
+```bash
+bunx da-proj --init --yes --from answers.json
+```
+
+`answers.json` usa los mismos campos que el frontmatter de `.project-metadata.mdx`:
+
+```json
+{
+  "title": "Mi App",
+  "category": "Web Development",
+  "type": "small",
+  "status": "active",
+  "technologies": ["React", "TypeScript"]
+}
+```
+
+Esos cinco son obligatorios. Opcionales: `age`, `repository`, `demo`, `images` (`cover`, `gallery`), `videos`, `industry`, `timeline` y `details`. Cualquier otro campo se copia tal cual.
+
+| Código de salida | Significado |
+| --- | --- |
+| `0` | Archivos creados |
+| `1` | No es un repositorio git, `.project-metadata.mdx` ya existe (no se sobrescribe) u otro error |
+| `2` | El JSON no se puede leer, o faltan campos o no son válidos (se listan todos en stderr) |
+
 #### 2. Configurar GitHub Secrets
 
 ```bash

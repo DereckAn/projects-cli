@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0] - 2026-12-24
+
+### Added
+
+- 🤖 **`--init --yes --from <json>`**: crea los archivos sin preguntas, con las respuestas de un archivo JSON
+- 🚦 **Códigos de salida**: `2` si faltan respuestas o no son válidas, `1` para cualquier otro error (antes algunos errores salían con `0`)
+
+### Fixed
+
+- 🐛 Los valores con comillas, `: ` o `#` ya no rompen el frontmatter de `.project-metadata.mdx`
+- 🐛 Los errores se escriben en stderr
+- 🐛 `package.json` ya no es `private`, que impedía publicar en npm
+
 ## [1.1.4] - 2026-01-14
 
 ### Added

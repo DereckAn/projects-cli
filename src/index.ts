@@ -8,7 +8,8 @@ import { secretsCommand } from "./commands/secrets.js";
 import { setupGitHubSyncCommand } from "./commands/setup-github-sync.js";
 import { syncStatusCommand } from "./commands/sync-status.js";
 import { syncCommand } from "./commands/sync.js";
-import { colors } from "./utils/logger.js";
+import { AnswersError } from "./utils/answers.js";
+import { colors, log } from "./utils/logger.js";
 import { showVersionBanner } from "./utils/version.js";
 
 // Manejador elegante para Ctrl+C
@@ -24,9 +25,6 @@ process.on("SIGINT", () => {
 });
 
 async function main() {
-  // Mostrar versión y verificar actualizaciones
-  await showVersionBanner();
-
   const args = parseArgs({
     args: Bun.argv.slice(2),
     options: {
@@ -39,9 +37,24 @@ async function main() {
       push: { type: "boolean" },
       pull: { type: "boolean" },
       "sync-status": { type: "boolean" },
+      yes: { type: "boolean", short: "y" },
+      from: { type: "string" },
     },
     allowPositionals: true,
   });
+
+  // Sin preguntas: las respuestas vienen de un archivo JSON
+  const { yes, from } = args.values;
+  if (yes || from !== undefined) {
+    if (!yes || !from) {
+      throw new AnswersError("--yes and --from <file.json> go together");
+    }
+    await initCommand(from);
+    return;
+  }
+
+  // Mostrar versión y verificar actualizaciones
+  await showVersionBanner();
 
   if (args.values.help) {
     console.log(`
@@ -52,6 +65,7 @@ ${colors.bright}USAGE:${colors.reset}
 
 ${colors.bright}OPTIONS:${colors.reset}
   -i, --init              Initialize project metadata
+  -y, --yes --from <json> With --init: no prompts, answers from a JSON file
   -s, --secrets           Configure GitHub secrets (requires GitHub CLI)
   --sync                  Sync configuration across computers
   -p, --portfolio <url>   Portfolio API URL
@@ -65,6 +79,7 @@ ${colors.bright}GITHUB SYNC:${colors.reset}
 
 ${colors.bright}EXAMPLES:${colors.reset}
   bunx da-proj --init
+  bunx da-proj --init --yes --from answers.json
   bunx da-proj --secrets
   bunx da-proj --setup-github-sync
   bunx da-proj --push
@@ -111,4 +126,8 @@ ${colors.bright}EXAMPLES:${colors.reset}
   await initCommand();
 }
 
-main().catch(console.error);
+main().catch((error) => {
+  log.error(error.message ?? String(error));
+  // 2: respuestas que faltan o no son válidas; 1: cualquier otro error
+  process.exit(error instanceof AnswersError ? 2 : 1);
+});
