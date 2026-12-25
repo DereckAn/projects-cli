@@ -6,84 +6,11 @@ import { generateReadme } from "../generators/readme.js";
 import { generateSchema } from "../generators/schema.js";
 import { generateWorkflow } from "../generators/workflow.js";
 import type { ProjectMetadata } from "../types/index.js";
+import { readAnswers } from "../utils/answers.js";
 import { colors, log } from "../utils/logger.js";
 
-export async function initCommand() {
-  log.title("🚀 Project Metadata Setup");
-
-  // Verificar que estamos en un repositorio git
-  if (!existsSync(".git")) {
-    log.error(
-      "Not a git repository. Please run this command in a git repository."
-    );
-    process.exit(1);
-  }
-
-  // Verificar si ya existe .project-metadata.mdx
-  const metadataExists = existsSync(".project-metadata.mdx");
-
-  if (metadataExists) {
-    log.warn("⚠️  .project-metadata.mdx already exists!");
-
-    const action = await select({
-      message: "What would you like to do?",
-      choices: [
-        {
-          value: "update-schema",
-          name: "Update schema files only (keeps your content)",
-        },
-        {
-          value: "recreate",
-          name: "Recreate metadata file (⚠️  will overwrite existing content)",
-        },
-        { value: "cancel", name: "Cancel" },
-      ],
-    });
-
-    if (action === "cancel") {
-      log.info("Operation cancelled.");
-      process.exit(0);
-    }
-
-    if (action === "update-schema") {
-      // Solo actualizar archivos de schema y workflow
-      log.info("\nUpdating schema and workflow files...");
-
-      try {
-        await mkdir(".github/workflows", { recursive: true });
-        await writeFile(
-          ".github/workflows/sync-portfolio.yml",
-          generateWorkflow()
-        );
-        log.success("Updated .github/workflows/sync-portfolio.yml");
-
-        await writeFile(".project-schema.json", generateSchema());
-        log.success("Updated .project-schema.json");
-
-        log.title("✨ Schema files updated!");
-        console.log(
-          `\n${colors.bright}Your .project-metadata.mdx was not modified.${colors.reset}\n`
-        );
-        console.log(
-          `${colors.cyan}New field available:${colors.reset} You can now add 'videos' field for YouTube URLs\n`
-        );
-        console.log(
-          `Example:\n${colors.yellow}videos:\n  - https://www.youtube.com/watch?v=xxxxx\n  - https://www.youtube.com/watch?v=yyyyy${colors.reset}\n`
-        );
-
-        process.exit(0);
-      } catch (error) {
-        log.error("Failed to update files: " + error);
-        process.exit(1);
-      }
-    }
-
-    // Si eligió recreate, continuar con el flujo normal
-    log.warn(
-      "⚠️  Proceeding with recreation. Your current content will be overwritten."
-    );
-  }
-
+// Hacer las preguntas del asistente
+async function askMetadata(): Promise<ProjectMetadata> {
   // Recopilar información del proyecto
   log.info("Let's set up your project metadata...\n");
 
@@ -185,7 +112,7 @@ export async function initCommand() {
       .filter(Boolean);
   }
 
-  const metadata: ProjectMetadata = {
+  return {
     title,
     category,
     type,
@@ -202,6 +129,95 @@ export async function initCommand() {
     timeline,
     details,
   };
+}
+
+// Con answersPath (--yes --from) no hace ninguna pregunta
+export async function initCommand(answersPath?: string) {
+  const answers = answersPath ? await readAnswers(answersPath) : undefined;
+
+  log.title("🚀 Project Metadata Setup");
+
+  // Verificar que estamos en un repositorio git
+  if (!existsSync(".git")) {
+    log.error(
+      "Not a git repository. Please run this command in a git repository."
+    );
+    process.exit(1);
+  }
+
+  // Verificar si ya existe .project-metadata.mdx
+  const metadataExists = existsSync(".project-metadata.mdx");
+
+  if (metadataExists && answers) {
+    log.error(".project-metadata.mdx already exists. Nothing was changed.");
+    process.exit(1);
+  }
+
+  if (metadataExists) {
+    log.warn("⚠️  .project-metadata.mdx already exists!");
+
+    const action = await select({
+      message: "What would you like to do?",
+      choices: [
+        {
+          value: "update-schema",
+          name: "Update schema files only (keeps your content)",
+        },
+        {
+          value: "recreate",
+          name: "Recreate metadata file (⚠️  will overwrite existing content)",
+        },
+        { value: "cancel", name: "Cancel" },
+      ],
+    });
+
+    if (action === "cancel") {
+      log.info("Operation cancelled.");
+      process.exit(0);
+    }
+
+    if (action === "update-schema") {
+      // Solo actualizar archivos de schema y workflow
+      log.info("\nUpdating schema and workflow files...");
+
+      try {
+        await mkdir(".github/workflows", { recursive: true });
+        await writeFile(
+          ".github/workflows/sync-portfolio.yml",
+          generateWorkflow()
+        );
+        log.success("Updated .github/workflows/sync-portfolio.yml");
+
+        await writeFile(".project-schema.json", generateSchema());
+        log.success("Updated .project-schema.json");
+
+        log.title("✨ Schema files updated!");
+        console.log(
+          `\n${colors.bright}Your .project-metadata.mdx was not modified.${colors.reset}\n`
+        );
+        console.log(
+          `${colors.cyan}New field available:${colors.reset} You can now add 'videos' field for YouTube URLs\n`
+        );
+        console.log(
+          `Example:\n${colors.yellow}videos:\n  - https://www.youtube.com/watch?v=xxxxx\n  - https://www.youtube.com/watch?v=yyyyy${colors.reset}\n`
+        );
+
+        process.exit(0);
+      } catch (error) {
+        log.error("Failed to update files: " + error);
+        process.exit(1);
+      }
+    }
+
+    // Si eligió recreate, continuar con el flujo normal
+    log.warn(
+      "⚠️  Proceeding with recreation. Your current content will be overwritten."
+    );
+  }
+
+  const metadata = answers ?? (await askMetadata());
+  const { title } = metadata;
+  const { cover: coverImage, gallery: galleryImages } = metadata.images;
 
   // Contenido inicial del MDX
   const mdxContent = `# ${title}
