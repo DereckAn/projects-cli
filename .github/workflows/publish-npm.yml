@@ -10,7 +10,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write # git tag
+  id-token: write # npm trusted publishing, no token needed
 
 jobs:
   check-version:
@@ -20,34 +21,19 @@ jobs:
       new-version: ${{ steps.check.outputs.version }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
+        uses: actions/checkout@v6
 
-      - name: Check if version changed
+      # Compares with npm, not with the last commit, so a failed publish can be retried
+      - name: Check if this version is on npm
         id: check
         run: |
-          # Get current version from package.json
-          CURRENT_VERSION=$(node -p "require('./package.json').version")
-          echo "Current version: $CURRENT_VERSION"
-
-          # Get previous version from package.json in previous commit
-          git checkout HEAD~1 package.json 2>/dev/null || echo "First commit"
-          PREVIOUS_VERSION=$(node -p "require('./package.json').version" 2>/dev/null || echo "0.0.0")
-          echo "Previous version: $PREVIOUS_VERSION"
-
-          # Restore current package.json
-          git checkout HEAD package.json
-
-          # Check if version changed
-          if [ "$CURRENT_VERSION" != "$PREVIOUS_VERSION" ]; then
-            echo "Version changed from $PREVIOUS_VERSION to $CURRENT_VERSION"
-            echo "changed=true" >> $GITHUB_OUTPUT
-            echo "version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
-          else
-            echo "Version unchanged"
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          if [ -n "$(npm view "da-proj@$VERSION" version 2>/dev/null)" ]; then
+            echo "$VERSION is already on npm"
             echo "changed=false" >> $GITHUB_OUTPUT
-            echo "version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
           fi
 
   publish:
@@ -57,7 +43,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v1
@@ -71,14 +57,13 @@ jobs:
         run: bun run build
 
       - name: Setup Node.js (for npm publish)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: "20"
+          node-version: "24"
+          package-manager-cache: false
           registry-url: "https://registry.npmjs.org"
 
       - name: Publish to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --access public
 
       - name: Create Git Tag
@@ -120,7 +105,7 @@ jobs:
         run: |
           echo "# ⏭️ Skipped NPM Publish" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Version unchanged (v${{ needs.check-version.outputs.new-version }})" >> $GITHUB_STEP_SUMMARY
+          echo "Already on npm (v${{ needs.check-version.outputs.new-version }})" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "To publish a new version:" >> $GITHUB_STEP_SUMMARY
           echo "1. Update version in package.json" >> $GITHUB_STEP_SUMMARY
