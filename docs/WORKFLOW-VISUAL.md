@@ -307,7 +307,7 @@ Si la key no coincide → 401 Unauthorized ❌
 ```bash
 # Simula lo que hace el workflow
 bun install gray-matter
-bun run -e "
+bun -e "
 import matter from 'gray-matter';
 import { readFileSync } from 'fs';
 const content = readFileSync('.project-metadata.mdx', 'utf8');

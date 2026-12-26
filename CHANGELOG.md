@@ -11,6 +11,8 @@
 ### Fixed
 
 - 🐛 Los valores con comillas, `: ` o `#` ya no rompen el frontmatter de `.project-metadata.mdx`
+- 🐛 La sincronización con el portfolio enviaba los datos vacíos aunque terminara en verde
+- 🐛 Un apóstrofo en el texto del proyecto ya no rompe la sincronización con el portfolio. En proyectos que ya tienes: `da-proj --init` → **Update schema files only**
 - 🐛 Los errores se escriben en stderr
 - 🐛 `package.json` ya no es `private`, que impedía publicar en npm
 
