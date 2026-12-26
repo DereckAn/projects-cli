@@ -29,7 +29,7 @@ bun run prepublishOnly  # runs build first
 npm publish
 ```
 
-`bun test` runs the tests in `test/` (the non-interactive init).
+`bun test` runs the tests in `test/` (the non-interactive init and the generated workflow).
 
 ## Architecture
 

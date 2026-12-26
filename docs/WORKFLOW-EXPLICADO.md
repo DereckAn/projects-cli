@@ -125,7 +125,7 @@ El workflow tiene 4 pasos que se ejecutan en orden:
   id: metadata
   run: |
     bun install gray-matter
-    bun run -e "
+    bun -e "
     import matter from 'gray-matter';
     import { readFileSync } from 'fs';
     
@@ -135,7 +135,7 @@ El workflow tiene 4 pasos que se ejecutan en orden:
     data.repository = {
       owner: process.env.GITHUB_REPOSITORY.split('/')[0],
       name: process.env.GITHUB_REPOSITORY.split('/')[1],
-      url: `https://github.com/${process.env.GITHUB_REPOSITORY}`
+      url: 'https://github.com/' + process.env.GITHUB_REPOSITORY
     };
     data.lastCommit = process.env.GITHUB_SHA;
     data.lastUpdated = new Date().toISOString();
@@ -197,7 +197,7 @@ markdown = "# Mi Proyecto\nDescripción..."
 data.repository = {
   owner: process.env.GITHUB_REPOSITORY.split('/')[0],
   name: process.env.GITHUB_REPOSITORY.split('/')[1],
-  url: `https://github.com/${process.env.GITHUB_REPOSITORY}`
+  url: 'https://github.com/' + process.env.GITHUB_REPOSITORY
 };
 ```
 
@@ -246,11 +246,12 @@ echo "EOF" >> $GITHUB_OUTPUT
   env:
     PORTFOLIO_API_URL: ${{ secrets.PORTFOLIO_API_URL }}
     PORTFOLIO_API_KEY: ${{ secrets.PORTFOLIO_API_KEY }}
+    METADATA: ${{ steps.metadata.outputs.data }}
   run: |
     curl -X POST "$PORTFOLIO_API_URL/api/update-project" \
       -H "Content-Type: application/json" \
       -H "Authorization: Bearer $PORTFOLIO_API_KEY" \
-      -d '${{ steps.metadata.outputs.data }}'
+      -d "$METADATA"
 ```
 
 **¿Qué hace?** Envía los datos a tu portfolio usando `curl` (como hacer una petición HTTP).
@@ -270,7 +271,7 @@ Lee los secrets que configuraste en GitHub.
 curl -X POST "$PORTFOLIO_API_URL/api/update-project" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $PORTFOLIO_API_KEY" \
-  -d '${{ steps.metadata.outputs.data }}'
+  -d "$METADATA"
 ```
 
 **Traducción:**
