@@ -36,7 +36,7 @@ npm publish
 The entry point is `src/index.ts`, which parses CLI args via `parseArgs` and routes to command handlers. All commands are in `src/commands/`.
 
 **Commands:**
-- `init.ts` — Interactive wizard (via `@inquirer/prompts`) that collects `ProjectMetadata` and writes four files: `.project-metadata.mdx`, `.github/workflows/sync-portfolio.yml`, `.project-schema.json`, and `proj-images/README.md`. With `--yes --from <json>` it skips the prompts, never overwrites existing metadata, and exits 2 on bad answers
+- `init.ts` — Interactive wizard (via `@inquirer/prompts`) that collects `ProjectMetadata` and writes four files: `.project-metadata.mdx`, `.github/workflows/sync-portfolio.yml`, `.project-schema.json`, and `proj-images/README.md` (plus an empty `proj-images/progress/` for `YYYY-MM-DD-<slug>.webp` screenshots). With `--yes --from <json>` it skips the prompts, never overwrites existing metadata, and exits 2 on bad answers
 - `secrets.ts` — Manages portfolio API credentials via GitHub CLI (`gh secret set`); stores profiles in `~/.da-proj-config.json`
 - `push.ts` / `pull.ts` — Upload/download `~/.da-proj-config.json` to a private GitHub repo for cross-device sync
 - `sync-status.ts` — Compares local config against the GitHub-synced version

@@ -6,6 +6,7 @@
 
 - 🤖 **`--init --yes --from <json>`**: crea los archivos sin preguntas, con las respuestas de un archivo JSON
 - 🚦 **Códigos de salida**: `2` si faltan respuestas o no son válidas, `1` para cualquier otro error (antes algunos errores salían con `0`)
+- 📅 **Carpeta `proj-images/progress/`** para capturas del progreso, con el nombre `YYYY-MM-DD-<slug>.webp`
 
 ### Fixed
 

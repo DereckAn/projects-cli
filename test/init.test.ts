@@ -37,9 +37,10 @@ test("writes the files from the answers, whatever characters they hold", () => {
     images: { cover: "/proj-images/cover.png", gallery: [] },
   });
   expect(content).toContain(`# ${minimal.title}`);
-  for (const file of [".project-schema.json", ".github/workflows/sync-portfolio.yml", "README.md", "proj-images/README.md"]) {
+  for (const file of [".project-schema.json", ".github/workflows/sync-portfolio.yml", "README.md", "proj-images/README.md", "proj-images/progress/.gitkeep"]) {
     expect(existsSync(join(dir, file))).toBe(true);
   }
+  expect(readFileSync(join(dir, "proj-images/README.md"), "utf-8")).toContain("`YYYY-MM-DD-<slug>.webp`");
 });
 
 test("exits 2 naming every bad field and writes nothing", () => {
