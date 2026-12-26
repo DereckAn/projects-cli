@@ -155,9 +155,23 @@ tu-proyecto/
 │       └── sync-portfolio.yml         # 🔄 GitHub Actions workflow
 ├── proj-images/                       # 🖼️ Carpeta para imágenes
 │   ├── README.md                      # 📖 Guía de imágenes
+│   ├── progress/                      # 📅 Capturas del progreso
 │   └── .gitkeep
 └── README.md                          # 📄 README profesional (si no existe)
 ```
+
+### Imágenes de progreso
+
+Guarda en `proj-images/progress/` capturas de cómo avanza el proyecto, con el nombre `YYYY-MM-DD-<slug>.webp`:
+
+```
+proj-images/progress/2026-03-15-first-sketch.webp
+proj-images/progress/2026-12-01-login-page.webp
+```
+
+La fecha las ordena y el slug se usa como título ("login page"). También valen PNG y JPG.
+
+En un proyecto que ya tienes, solo crea la carpeta `proj-images/progress/`.
 
 ### Ejemplo de `.project-metadata.mdx`
 

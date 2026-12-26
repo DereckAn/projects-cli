@@ -272,7 +272,7 @@ export async function initCommand(answersPath?: string) {
     log.success("Created .project-schema.json");
 
     // Crear carpeta de imágenes con README
-    await mkdir("proj-images", { recursive: true });
+    await mkdir("proj-images/progress", { recursive: true });
     const imagesReadme = `# Project Images Folder
 
 Place your project images here:
@@ -281,6 +281,15 @@ Place your project images here:
 - **screenshot1.png/jpg**: Gallery image 1
 - **screenshot2.png/jpg**: Gallery image 2
 - **screenshot3.png/jpg**: Gallery image 3
+
+## Progress images
+
+Save screenshots of how the project evolves in \`progress/\`, named \`YYYY-MM-DD-<slug>.webp\`:
+
+- \`progress/2026-03-15-first-sketch.webp\`
+- \`progress/2026-12-01-login-page.webp\`
+
+The date puts them in order and the slug becomes the title ("login page"). PNG and JPG work too.
 
 ## Recommended sizes:
 
@@ -301,6 +310,7 @@ ${galleryImages.map((img) => `- [ ] ${img}`).join("\n")}
 `;
     await writeFile("proj-images/README.md", imagesReadme);
     await writeFile("proj-images/.gitkeep", "");
+    await writeFile("proj-images/progress/.gitkeep", "");
     log.success("Created proj-images/ folder");
 
     // .gitignore update
