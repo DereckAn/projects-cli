@@ -8,6 +8,11 @@
 - 🚦 **Códigos de salida**: `2` si faltan respuestas o no son válidas, `1` para cualquier otro error (antes algunos errores salían con `0`)
 - 📅 **Carpeta `proj-images/progress/`** para capturas del progreso, con el nombre `YYYY-MM-DD-<slug>.webp`
 
+### Changed
+
+- ⏭️ Sin los secrets del portfolio, el workflow se salta la sincronización con un aviso en vez de fallar
+- ⬆️ Los workflows usan `setup-bun@v2`, que descarga Bun desde GitHub y no depende de bun.sh
+
 ### Fixed
 
 - 🐛 Los valores con comillas, `: ` o `#` ya no rompen el frontmatter de `.project-metadata.mdx`

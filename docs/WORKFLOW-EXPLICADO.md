@@ -105,7 +105,7 @@ El workflow tiene 4 pasos que se ejecutan en orden:
 
 ```yaml
 - name: Setup Bun
-  uses: oven-sh/setup-bun@v1
+  uses: oven-sh/setup-bun@v2
   with:
     bun-version: latest
 ```
@@ -243,6 +243,7 @@ echo "EOF" >> $GITHUB_OUTPUT
 
 ```yaml
 - name: Notify Portfolio
+  if: env.HAS_SECRETS == 'true'
   env:
     PORTFOLIO_API_URL: ${{ secrets.PORTFOLIO_API_URL }}
     PORTFOLIO_API_KEY: ${{ secrets.PORTFOLIO_API_KEY }}
@@ -253,6 +254,8 @@ echo "EOF" >> $GITHUB_OUTPUT
       -H "Authorization: Bearer $PORTFOLIO_API_KEY" \
       -d "$METADATA"
 ```
+
+**¿Cuándo se ejecuta?** Solo si el repo tiene los secrets `PORTFOLIO_API_URL` y `PORTFOLIO_API_KEY`. Si faltan, el workflow termina en verde con un aviso que explica cómo configurarlos.
 
 **¿Qué hace?** Envía los datos a tu portfolio usando `curl` (como hacer una petición HTTP).
 
@@ -309,7 +312,7 @@ curl -X POST "$PORTFOLIO_API_URL/api/update-project" \
 
 ```yaml
 - name: Create deployment badge
-  if: success()
+  if: env.HAS_SECRETS == 'true'
   run: |
     echo "![Synced to Portfolio](https://img.shields.io/badge/portfolio-synced-success)" >> $GITHUB_STEP_SUMMARY
     echo "Last sync: $(date)" >> $GITHUB_STEP_SUMMARY

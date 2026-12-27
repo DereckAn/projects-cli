@@ -38,6 +38,12 @@ test("sends the project text as it is, without running any of it", async () => {
   // GitHub pastes ${{ }} into the script before the shell reads it
   for (const step of steps) expect(step.run ?? "").not.toContain("${{");
 
+  // Without the secrets these don't run, and the notice does
+  const conditions = Object.fromEntries(steps.map((s) => [s.name, s.if]));
+  expect(conditions["Skip without secrets"]).toBe("env.HAS_SECRETS != 'true'");
+  expect(conditions["Notify Portfolio"]).toBe("env.HAS_SECRETS == 'true'");
+  expect(conditions["Create deployment badge"]).toBe("env.HAS_SECRETS == 'true'");
+
   const notify = steps.find((s) => s.name === "Notify Portfolio");
   const metadata = JSON.stringify({ markdown: `it's "here" $(exit 1) \`id\` $HOME \\n ñ` });
   let received = "";
