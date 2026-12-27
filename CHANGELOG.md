@@ -11,6 +11,7 @@
 ### Changed
 
 - ⏭️ Sin los secrets del portfolio, el workflow se salta la sincronización con un aviso en vez de fallar
+- ⬆️ Los workflows usan `setup-bun@v2`, que descarga Bun desde GitHub y no depende de bun.sh
 
 ### Fixed
 

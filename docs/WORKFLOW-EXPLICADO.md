@@ -105,7 +105,7 @@ El workflow tiene 4 pasos que se ejecutan en orden:
 
 ```yaml
 - name: Setup Bun
-  uses: oven-sh/setup-bun@v1
+  uses: oven-sh/setup-bun@v2
   with:
     bun-version: latest
 ```
