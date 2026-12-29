@@ -63,7 +63,7 @@ jobs:
           # En una variable, no pegado en el comando: un apóstrofo lo rompería
           METADATA: ${{ steps.metadata.outputs.data }}
         run: |
-          curl -X POST "$PORTFOLIO_API_URL/api/update-project" \
+          curl -X POST "$PORTFOLIO_API_URL/api/revalidate" \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $PORTFOLIO_API_KEY" \
             -d "$METADATA"
