@@ -7,10 +7,12 @@
 - 🤖 **`--init --yes --from <json>`**: crea los archivos sin preguntas, con las respuestas de un archivo JSON
 - 🚦 **Códigos de salida**: `2` si faltan respuestas o no son válidas, `1` para cualquier otro error (antes algunos errores salían con `0`)
 - 📅 **Carpeta `proj-images/progress/`** para capturas del progreso, con el nombre `YYYY-MM-DD-<slug>.webp`
+- 🙈 `portfolio: false` en `.project-metadata.mdx` deja el proyecto fuera del portfolio
 
 ### Changed
 
 - ⏭️ Sin los secrets del portfolio, el workflow se salta la sincronización con un aviso en vez de fallar
+- 🚨 La sincronización falla en rojo si el portfolio no responde `200` (antes una clave rechazada o una redirección terminaban en verde)
 - ⬆️ Los workflows usan `setup-bun@v2`, que descarga Bun desde GitHub y no depende de bun.sh
 
 ### Fixed

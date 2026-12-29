@@ -71,4 +71,4 @@ The entry point is `src/index.ts`, which parses CLI args via `parseArgs` and rou
 
 ## Portfolio Sync Flow
 
-On `git push` to a project repo, the generated `.github/workflows/sync-portfolio.yml` runs, extracts the `.project-metadata.mdx` frontmatter using `gray-matter`, enriches it with `GITHUB_REPOSITORY` and `GITHUB_SHA`, and POSTs to `PORTFOLIO_API_URL/api/update-project` with `Authorization: Bearer PORTFOLIO_API_KEY`.
+On `git push` to a project repo, the generated `.github/workflows/sync-portfolio.yml` runs, extracts the `.project-metadata.mdx` frontmatter using `gray-matter`, enriches it with `GITHUB_REPOSITORY` and `GITHUB_SHA`, and POSTs to `PORTFOLIO_API_URL/api/revalidate` with `Authorization: Bearer PORTFOLIO_API_KEY`. Any answer but 200 fails the run.

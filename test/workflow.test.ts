@@ -66,3 +66,22 @@ test("sends the project text as it is, without running any of it", async () => {
   server.stop(true);
   expect(received).toBe(metadata);
 });
+
+test("fails when the portfolio doesn't take the data", async () => {
+  const { run } = steps.find((s) => s.name === "Notify Portfolio");
+  const sync = async (status: number) => {
+    const headers = { Location: "/elsewhere" };
+    const server = Bun.serve({ port: 0, fetch: () => new Response("answer", { status, headers }) });
+    const env = { ...process.env, PORTFOLIO_API_URL: `http://localhost:${server.port}`, PORTFOLIO_API_KEY: "key", METADATA: "{}" };
+    const step = Bun.spawn(["bash", "-e", "-c", run], { env, stdout: "pipe", stderr: "ignore" });
+    const out = await new Response(step.stdout).text();
+    server.stop(true);
+    return { code: await step.exited, out };
+  };
+  expect((await sync(200)).code).toBe(0);
+  for (const status of [308, 401, 404]) {
+    const { code, out } = await sync(status);
+    expect(code).toBe(1);
+    expect(out).toContain(`(HTTP ${status})`);
+  }
+});

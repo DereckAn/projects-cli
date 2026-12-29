@@ -71,6 +71,10 @@ export function generateSchema(): string {
       "type": "array",
       "items": { "type": "string" },
       "description": "Additional details (for featured projects)"
+    },
+    "portfolio": {
+      "type": "boolean",
+      "description": "false leaves the project out of the portfolio"
     }
   }
 }`;
